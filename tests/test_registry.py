@@ -8,7 +8,7 @@ import registry as reg
 
 class RegistryTests(unittest.TestCase):
     def setUp(self):
-        self.entry = dict(id="maker.bell", name="Bell", version="1.0.0", protocol=1,
+        self.entry = dict(id="maker.bell", name="Bell", kind="worker", version="1.0.0", protocol=1,
                           description="A bell", operations=["sfx/1"], backends=["cpu"],
                           code_licence="Apache-2.0", weights="none", commercial_use="yes",
                           outputs="unrestricted", repository="https://github.com/maker/bell",
@@ -20,6 +20,15 @@ class RegistryTests(unittest.TestCase):
     def test_block_local(self):
         with self.assertRaises(ValueError):
             reg.validate(dict(self.entry, id="kakapo.nightfall", repository="local:kakapo-nightfall"), public=True)
+
+    def test_workflow_index(self):
+        entry = dict(self.entry, kind="workflow", operations=["book_workflow/1"], backends=["studio"])
+        self.assertEqual(reg.validate(entry, public=True), entry)
+        row, = json.loads(reg.index({"maker.bell": entry}))["plugins"]
+        self.assertEqual(row["download_url"], "https://github.com/maker/bell/releases/download/v1.0.0/maker.bell-1.0.0.zip")
+        for bad in (dict(backends=["cpu"]), dict(operations=["sfx/1"]), dict(weights="other"), dict(kind="worker")):
+            with self.assertRaises(ValueError):
+                reg.validate({**entry, **bad})
 
     def test_bad_fields(self):
         for field, value in [("revision", "main"), ("sha256", "a" * 63), ("verified", True),

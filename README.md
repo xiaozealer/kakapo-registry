@@ -1,28 +1,22 @@
 # Kakapo community registry
 
-A directory of independently released audio plugins for Kakapo. Authors keep their own repositories, licenses, release ZIPs and issue trackers. This repository stores one [JSON listing](plugins/kakapo.nightfall.json) per plugin and tools to validate, rebuild and compare releases.
+Search independently released plugins for [Kakapo](https://github.com/xiaozealer/kakapo). Authors keep their own source, licensing, releases and issue trackers. Each [listing](plugins/) points to a source revision and a specific release ZIP. Studio reads the generated [marketplace index](index.json).
 
-| Plugin | What it makes | Operation | Backend | Status |
-| --- | --- | --- | --- | --- |
-| [Nightfall](plugins/kakapo.nightfall.json) | Stereo forest, rain, wind, thunder and a synthetic kākāpō | `sfx/1` | CPU · no weights | Local example |
+## Install a plugin
 
-## Browse offline
+In a compatible Studio build, open **Settings → Plugins** and search the community catalog. You can also paste a public GitHub repository or a direct HTTPS ZIP link, including one outside this directory. Check the publisher, source and requirements before confirming installation. A matching SHA-256 confirms which file you received. Workers can execute code on your computer.
 
-Run these commands here with Git and Python 3.13. The local example expects a sibling `kakapo-nightfall` checkout.
+Try [Cinematic Audiobook](https://github.com/xiaozealer/kakapo-cinematic-audiobook) to cast, direct and score a book. The marketplace and book workflows require a build containing [Studio PR #17](https://github.com/xiaozealer/kakapo/pull/17). Studio 0.5.5 predates these features.
+
+## Browse or verify offline
+
+Use Python 3.13 and Git. To verify a ZIP, check out the plugin repository at the exact revision in its listing first.
 
 ```sh
 python3 registry.py list
-python3 registry.py list sfx/1
-python3 registry.py check
-python3 registry.py verify kakapo.nightfall ../kakapo-nightfall
-python3 registry.py build ../kakapo-nightfall local:kakapo-nightfall --zip ../nightfall.zip
-python3 registry.py verify kakapo.nightfall ../kakapo-nightfall --zip ../nightfall.zip
+python3 registry.py list book_workflow
+python3 registry.py check --public
+python3 registry.py verify kakapo.cinematic-audiobook ../kakapo-cinematic-audiobook --zip ../kakapo.cinematic-audiobook-1.0.0.zip
 ```
 
-**Check the publisher and the code before setup.** A matching hash confirms the listed bytes. It says nothing about what a plugin or its dependencies will do. Plugins execute with your permissions. For a release you trust, open **Models → Add Plugin…**, choose the ZIP, review its requirements and select **Set Up**. Studio does not fetch or auto-install registry entries.
-
-[Submit or review a plugin](CONTRIBUTING.md) · [Apache-2.0](LICENSE) for the registry. Each linked project has its own terms.
-
-## Before a public release
-
-The local record is deliberately rejected by `python3 registry.py check --public`. Bind `kakapo` in `OWNERS` to the actual GitHub owner, regenerate the listing with the real repository URL, update the example commands and status above, and require `check --public` in CI. Attach the exact generated ZIP to the author's release. Keep local folders, accounts and tokens out of metadata.
+[Submit a listing by pull request](CONTRIBUTING.md) · [Apache-2.0 registry license](LICENSE). Each plugin has its own terms.

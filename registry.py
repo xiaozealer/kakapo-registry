@@ -16,9 +16,9 @@ OPS = {s + "/1" for s in """chat convert_voice design_voice diarize edit_speech 
 emotion enhance music score_quality separate sfx speak transcribe translate""".split()}
 RESERVED = set("""example acestep astar breezeblue demucs dots fishaudio funasr funaudiollm generic
 indexteam kimberleyjensen nvidia openbmb openmoss qwen rikorose sarulab stabilityai voicestudio""".split())
-# Maintainer controlled. Replace the local binding with the actual owner at launch.
-OWNERS = {"kakapo": "local:kakapo-nightfall"}
-FIELDS = set("""id name version protocol description operations backends code_licence weights
+# Maintainer-controlled publisher aliases.
+OWNERS = {"kakapo": "xiaozealer"}
+FIELDS = set("""id name version protocol kind description operations backends code_licence weights
 commercial_use outputs repository revision sha256""".split())
 
 
@@ -42,7 +42,11 @@ def validate(entry, public=False):
     require(len(pid) <= 100 and re.fullmatch(r"[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+", pid), "invalid id")
     require(re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", entry["version"], re.ASCII), "use X.Y.Z")
     require(type(entry["protocol"]) is int and entry["protocol"] == 1, "unsupported protocol")
-    for key, choices in (("operations", OPS), ("backends", {"cpu", "mlx", "cuda", "remote"})):
+    require(entry["kind"] in ("workflow", "worker"), "unknown plugin kind")
+    workflow = entry["kind"] == "workflow"
+    kinds = {"book_workflow/1"} if workflow else OPS
+    targets = {"studio"} if workflow else {"cpu", "mlx", "cuda", "remote"}
+    for key, choices in (("operations", kinds), ("backends", targets)):
         values = entry[key]
         require(isinstance(values, list) and values and all(isinstance(x, str) and x in choices for x in values)
                 and values == sorted(set(values)), f"invalid or repeated {key}")
@@ -54,11 +58,10 @@ def validate(entry, public=False):
     require(prefix not in RESERVED, "reserved publisher")
     source = entry["repository"]
     owner = OWNERS.get(prefix, prefix)
-    if source.startswith("local:"):
-        require(not public and source == owner and pid == "kakapo.nightfall", "local draft only")
-    else:
-        match = re.fullmatch(r"https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9_-][A-Za-z0-9._-]*)", source)
-        require(match and match[1].lower() == owner and not source.endswith(".git"), "check GitHub owner and URL")
+    match = re.fullmatch(r"https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9_-][A-Za-z0-9._-]*)", source)
+    require(match and match[1].lower() == owner and not source.endswith(".git"), "check GitHub owner and URL")
+    if workflow:
+        require(entry["weights"] == "none", "workflows cannot ship model weights")
     return entry
 
 
@@ -80,9 +83,7 @@ def read_entries(folder=DIRECTORY, public=False):
 def check_update(previous, entry):
     def version(record):
         return tuple(map(int, record["version"].split(".")))
-    # A local record may gain a public URL at launch without changing its content.
-    if previous["repository"].startswith("local:"):
-        previous = {**previous, "repository": entry["repository"]}
+    require(previous["repository"] == entry["repository"], "review repository transfers separately")
     if previous != entry:
         require(version(entry) > version(previous) and entry["revision"] != previous["revision"]
                 and entry["sha256"] != previous["sha256"], f"publish a new version, commit and ZIP for {entry['id']}")
@@ -132,21 +133,45 @@ def describe(repo, source):
         require("LICENSE" in z.namelist(), "include LICENSE")
         if "_vs_worker.py" in z.namelist():
             require(hashlib.sha256(z.read("_vs_worker.py")).hexdigest() in SHIMS, "unrecognized SDK shim")
-        for variant in m["variant"]:
+        workflow = "book_workflow" in m
+        if workflow:
+            require(set(m) == {"plugin", "licence", "about", "book_workflow"}, "a workflow has no worker or model")
+            spec = m["book_workflow"]
+            order = ["split", "cast", "direct", "generate", "score", "export"]
+            steps = spec.get("steps", [])
+            require("score" in steps and steps == [s for s in order if s in steps], "invalid workflow order")
+            require("generate" in steps or not set(steps).intersection(order[:3]), "missing generation step")
+            layers = spec.get("layers", [])
+            require(isinstance(layers, list) and layers and len(set(layers)) == len(layers)
+                    and set(layers) <= {"effects", "music", "ambience"}, "invalid layers")
+            for skill in m["plugin"].get("skills", []):
+                require(skill.endswith(".md") and skill in z.namelist(), "skill missing")
+        for variant in m.get("variant", []):
             require(variant.get("entry", "worker.py") in z.namelist(), "worker entry missing")
     p, terms = m["plugin"], m["licence"]
     require(terms.get("verified", False) is False, "remove self-verification")
     record = dict(id=p["id"], name=p["name"], version=p["version"], protocol=p.get("protocol", 1),
-                  description=m["about"]["en"], operations=sorted(op["contract"] for op in m["op"]),
-                  backends=sorted({v["backend"] for v in m["variant"]}), code_licence=p["code_licence"],
+                  description=m["about"]["en"], kind="workflow" if workflow else "worker",
+                  operations=["book_workflow/1"] if workflow else sorted(op["contract"] for op in m["op"]),
+                  backends=["studio"] if workflow else sorted({v["backend"] for v in m["variant"]}), code_licence=p["code_licence"],
                   weights=terms["weights"], commercial_use=terms["commercial_use"], outputs=terms["outputs"],
                   repository=source, revision=rev, sha256=hashlib.sha256(data).hexdigest())
     return validate(record), data
 
 
+def index(entries):
+    rows = []
+    for pid, entry in sorted(entries.items()):
+        version = entry["version"]
+        link = f"{entry['repository']}/releases/download/v{version}/{pid}-{version}.zip"
+        rows.append(dict(entry, download_url=link))
+    return json.dumps({"schema": 1, "plugins": rows}, indent=2, ensure_ascii=False) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     cmd = parser.add_subparsers(dest="action", required=True)
+    cmd.add_parser("index", help="write the public marketplace catalog to stdout")
     lint = cmd.add_parser("check")
     lint.add_argument("--public", action="store_true")
     lint.add_argument("--base", help="compare existing listings with a base commit")
@@ -168,7 +193,9 @@ def main():
         print(json.dumps(record, indent=2, ensure_ascii=False))
         return
     entries = read_entries(public=getattr(args, "public", False))
-    if args.action == "list":
+    if args.action == "index":
+        sys.stdout.write(index(entries))
+    elif args.action == "list":
         for e in entries.values():
             if args.query.casefold() in json.dumps(e, ensure_ascii=False).casefold():
                 print(f"{e['id']}@{e['version']} · {', '.join(e['operations'])} · {', '.join(e['backends'])}")
