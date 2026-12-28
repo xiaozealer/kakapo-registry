@@ -2,7 +2,7 @@
 
 Search independently released plugins and skills for [Kakapo](https://github.com/xiaozealer/kakapo). Authors keep their own source, licensing, releases and issue trackers. Studio reads the generated [marketplace index](index.json).
 
-- A **plugin** is a worker or a book workflow. Its [listing](plugins/) points to a source revision and a specific release ZIP.
+- A **plugin** is a worker that adds an audio operation or model. Its listing in `plugins/` points to a source revision and a specific release ZIP. No plugins are listed yet.
 - A **skill** is one Markdown file of creative guidance for the assistant. Its [listing](skills/) points to that file at a source revision. A skill has no code, model or permissions of its own.
 
 Both are optional and listed separately. Neither installs the other.
@@ -10,8 +10,6 @@ Both are optional and listed separately. Neither installs the other.
 ## Install a plugin
 
 In a compatible Studio build, open **Settings → Skills & plugins → Community** and search the catalog. You can also paste a public GitHub repository or a direct HTTPS ZIP link, including one outside this directory. Check the publisher, source and requirements before confirming installation. A matching SHA-256 confirms which file you received. Workers can execute code on your computer.
-
-Try [Cinematic Audiobook](https://github.com/xiaozealer/kakapo-cinematic-audiobook) to cast, direct and score a book. The original workflow ZIP needs the interface proposed in [Studio PR #17](https://github.com/xiaozealer/kakapo/pull/17). You can use either standalone skill without the workflow ZIP.
 
 ## Add a skill
 
@@ -25,11 +23,13 @@ Use Python 3.13 and Git. To verify a ZIP, check out the plugin repository at the
 
 ```sh
 python3 registry.py list
-python3 registry.py list book_workflow
+python3 registry.py list cinematic
 python3 registry.py check --public
-python3 registry.py verify kakapo.cinematic-audiobook ../kakapo-cinematic-audiobook --zip ../kakapo.cinematic-audiobook-1.0.0.zip
+python3 registry.py verify maker.bell ../my-bell --zip ../maker.bell-1.0.0.zip
 python3 registry.py verify-skill kakapo.cinematic-storytelling ../kakapo-cinematic-audiobook --file ../cinematic-storytelling.md
 ```
+
+`maker.bell` stands for a plugin you want to check.
 
 ## Index format
 
