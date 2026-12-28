@@ -23,5 +23,29 @@
       "sha256": "ba2b616e513e4341a6cb3255285aff56036c9343285cad2e80b4ef724b2cd141",
       "download_url": "https://github.com/xiaozealer/kakapo-cinematic-audiobook/releases/download/v1.0.0/kakapo.cinematic-audiobook-1.0.0.zip"
     }
+  ],
+  "skills": [
+    {
+      "id": "kakapo.cinematic-storytelling",
+      "name": "Cinematic storytelling",
+      "version": "1.0.0",
+      "description": "Direct a story through distinct performances, pacing, environmental sounds, foreground actions, silence and optional music.",
+      "repository": "https://github.com/xiaozealer/kakapo-cinematic-audiobook",
+      "revision": "a1c3e159bd826ea4672f9689f61be8c783cb4d09",
+      "sha256": "6a0a5961667801719075253b4bc7ff92b8fb46efdaf64304b2d3c4446b4cc761",
+      "code_licence": "AGPL-3.0-only",
+      "download_url": "https://raw.githubusercontent.com/xiaozealer/kakapo-cinematic-audiobook/a1c3e159bd826ea4672f9689f61be8c783cb4d09/skills/cinematic-storytelling.md"
+    },
+    {
+      "id": "kakapo.produce",
+      "name": "Cinematic audiobook production",
+      "version": "1.0.0",
+      "description": "Plan a book across chapters, audition one passage, and carry approved performances and sound design into later scenes.",
+      "repository": "https://github.com/xiaozealer/kakapo-cinematic-audiobook",
+      "revision": "a1c3e159bd826ea4672f9689f61be8c783cb4d09",
+      "sha256": "b88a0996436c33f8bac7f839dc9784cfa10cf3db848d1721b71538743aadbfae",
+      "code_licence": "AGPL-3.0-only",
+      "download_url": "https://raw.githubusercontent.com/xiaozealer/kakapo-cinematic-audiobook/a1c3e159bd826ea4672f9689f61be8c783cb4d09/skills/produce.md"
+    }
   ]
 }

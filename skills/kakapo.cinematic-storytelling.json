@@ -1,0 +1,10 @@
+{
+  "id": "kakapo.cinematic-storytelling",
+  "name": "Cinematic storytelling",
+  "version": "1.0.0",
+  "description": "Direct a story through distinct performances, pacing, environmental sounds, foreground actions, silence and optional music.",
+  "repository": "https://github.com/xiaozealer/kakapo-cinematic-audiobook",
+  "revision": "a1c3e159bd826ea4672f9689f61be8c783cb4d09",
+  "sha256": "6a0a5961667801719075253b4bc7ff92b8fb46efdaf64304b2d3c4446b4cc761",
+  "code_licence": "AGPL-3.0-only"
+}
