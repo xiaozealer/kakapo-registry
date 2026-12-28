@@ -1,29 +1,6 @@
 {
   "schema": 1,
-  "plugins": [
-    {
-      "id": "kakapo.cinematic-audiobook",
-      "name": "Cinematic audiobook",
-      "version": "1.0.0",
-      "protocol": 1,
-      "description": "Cast and direct a book, then score the recorded voices with editable music, ambience and effects.",
-      "kind": "workflow",
-      "operations": [
-        "book_workflow/1"
-      ],
-      "backends": [
-        "studio"
-      ],
-      "code_licence": "AGPL-3.0-only",
-      "weights": "none",
-      "commercial_use": "yes",
-      "outputs": "unrestricted",
-      "repository": "https://github.com/xiaozealer/kakapo-cinematic-audiobook",
-      "revision": "22cbc03f8cbecc2d1f5c712d60841e05cb2a0f10",
-      "sha256": "ba2b616e513e4341a6cb3255285aff56036c9343285cad2e80b4ef724b2cd141",
-      "download_url": "https://github.com/xiaozealer/kakapo-cinematic-audiobook/releases/download/v1.0.0/kakapo.cinematic-audiobook-1.0.0.zip"
-    }
-  ],
+  "plugins": [],
   "skills": [
     {
       "id": "kakapo.cinematic-storytelling",

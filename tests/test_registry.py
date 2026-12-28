@@ -56,6 +56,10 @@ class RegistryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 reg.read_entries(folder)
 
+    def test_no_plugin_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(reg.read_entries(Path(tmp) / "plugins"), {})
+
     def test_version_changes(self):
         for updates in (dict(revision="b" * 40), dict(version="0.9.0"), dict(sha256="3" * 64)):
             with self.assertRaises(ValueError):

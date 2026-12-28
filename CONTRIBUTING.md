@@ -4,15 +4,16 @@ For a single Markdown file of guidance, go to [List a skill](#list-a-skill). Eve
 
 ## List a plugin
 
-Keep your project in its own Git repository. Start with `kakapo plugins new` for a worker, or see [Cinematic Audiobook](https://github.com/xiaozealer/kakapo-cinematic-audiobook) for a workflow. Keep `plugin.toml` at the root, include your code license, SDK notices, versions and terms for models and outputs, and document setup, network access, storage and hardware. Use a lowercase GitHub owner as the publisher in `publisher.name`. The starter namespace `example` and built-in publishers are reserved. Independent plugin authors do not sign the Studio CLA.
+Keep your project in its own Git repository. Start with `kakapo plugins new`. Book workflow plugins are not accepted, because no Studio release can run them. Share that kind of guidance as a [skill](#list-a-skill). Keep `plugin.toml` at the root, include your code license, SDK notices, versions and terms for models and outputs, and document setup, network access, storage and hardware. Use a lowercase GitHub owner as the publisher in `publisher.name`. The starter namespace `example` and built-in publishers are reserved. Independent plugin authors do not sign the Studio CLA.
 
 ### Prepare a release
 
-1. Use a three-part version. Run `kakapo plugins check .`. For a worker, include locked dependencies, no weights, and three supported cases per operation in `tests/golden.json`. Run `kakapo plugins check . --run` in an isolated environment you trust and confirm cancellation passed. For a data-only workflow, test installation, preview, execution and removal with a disposable book in Studio. Record Studio revision, OS, backend, Python version and results in the PR.
+1. Use a three-part version. Run `kakapo plugins check .`. For a worker, include locked dependencies, no weights, and three supported cases per operation in `tests/golden.json`. Run `kakapo plugins check . --run` in an isolated environment you trust and confirm cancellation passed. Record Studio revision, OS, backend, Python version and results in the PR.
 2. Commit your changes. From the registry checkout, use the following commands with your own owner and repository. The build reads **committed HEAD only**. It prints the listing and writes a new ZIP without overwriting existing files. Use a fresh filename for each release.
 
 ```sh
 python3 registry.py build ../my-bell https://github.com/maker/my-bell --zip ../maker.bell-1.0.0.zip > ../listing.json
+mkdir -p plugins
 cp ../listing.json plugins/maker.bell.json
 python3 registry.py check
 python3 registry.py verify maker.bell ../my-bell --zip ../maker.bell-1.0.0.zip

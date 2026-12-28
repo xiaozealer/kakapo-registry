@@ -95,6 +95,8 @@ def validate_skill(entry, public=False):
 
 def read_entries(folder=DIRECTORY, public=False, check=validate):
     records = {}
+    if not folder.exists():  # Git does not keep an empty folder, so a registry without listings has none.
+        return records
     for path in sorted(folder.iterdir()):
         require(not path.is_symlink() and path.is_file() and path.suffix == ".json"
                 and path.stat().st_size <= 16384, f"expected a small JSON file: {path.name}")
@@ -109,8 +111,7 @@ def read_entries(folder=DIRECTORY, public=False, check=validate):
 
 
 def read_skills(folder=SKILLS, public=False):
-    # Git does not keep an empty folder, so a registry without skills has none.
-    return read_entries(folder, public, validate_skill) if folder.exists() else {}
+    return read_entries(folder, public, validate_skill)
 
 
 def check_update(previous, entry):
