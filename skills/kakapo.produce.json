@@ -1,0 +1,10 @@
+{
+  "id": "kakapo.produce",
+  "name": "Cinematic audiobook production",
+  "version": "1.0.0",
+  "description": "Plan a book across chapters, audition one passage, and carry approved performances and sound design into later scenes.",
+  "repository": "https://github.com/xiaozealer/kakapo-cinematic-audiobook",
+  "revision": "a1c3e159bd826ea4672f9689f61be8c783cb4d09",
+  "sha256": "b88a0996436c33f8bac7f839dc9784cfa10cf3db848d1721b71538743aadbfae",
+  "code_licence": "AGPL-3.0-only"
+}
